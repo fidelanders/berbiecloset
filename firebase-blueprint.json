@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A curated womenswear piece displayed on the BERBIECLOSET storefront and managed in the private vault.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric display identifier for storefront routing and ordering."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Product title displayed on cards and detail pages."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["DRESSES", "OUTFITS", "CO-ORDS", "DENIM", "TOPS", "JACKETS"],
+          "maxLength": 20,
+          "description": "Collection filter category."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Product description, fabric, and styling notes."
+        },
+        "sizes": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Available UK size range (e.g. 10–14)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Optional Naira price or null for Price on request."
+        },
+        "ig": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional Instagram Reel shortcode."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https://|/).+",
+          "description": "Public image URL (Firebase Storage HTTPS URL or local bundled asset path)."
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Instagram post or profile URL."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the look is live on the public storefront."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner who created this catalog record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was last modified."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "note",
+        "sizes",
+        "price",
+        "ig",
+        "image",
+        "instagramUrl",
+        "active",
+        "ownerUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogConfig": {
+      "title": "CatalogConfig",
+      "description": "Storefront configuration tracking any archived starter look IDs.",
+      "type": "object",
+      "properties": {
+        "publicVisible": {
+          "type": "boolean",
+          "description": "Whether this storefront configuration doc is readable by shoppers."
+        },
+        "hiddenIds": {
+          "type": "array",
+          "description": "Bounded list (max 20) of bundled starter product IDs hidden by the owner."
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": ["publicVisible", "hiddenIds", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized BERBIECLOSET administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the admin user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified email address of the admin user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "admin"],
+          "maxLength": 20,
+          "description": "Administrative role."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the admin record was created."
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/Product"
+      },
+      "description": "Storefront catalog items (active items are publicly readable; writes require verified admin authentication)."
+    },
+    "/catalogConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/CatalogConfig"
+      },
+      "description": "Storefront configuration document storing archived starter product IDs."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Private admin access control registry isolated from public storefront reads."
+    }
+  }
+}

@@ -1,0 +1,220 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // Global Hardened Primitives
+    // =========================================================================
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'alt312678@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // =========================================================================
+    // Entity Validation Blueprints (Synchronicity with firebase-blueprint.json)
+    // =========================================================================
+    function isValidCategory(category) {
+      return category is string &&
+        category.size() <= 20 &&
+        category in ['DRESSES', 'OUTFITS', 'CO-ORDS', 'DENIM', 'TOPS', 'JACKETS'];
+    }
+
+    function isValidPrice(price) {
+      return price == null || (
+        (price is int || price is float) &&
+        price >= 0 &&
+        price <= 100000000
+      );
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'category', 'note', 'sizes', 'price',
+          'ig', 'image', 'instagramUrl', 'active', 'ownerUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'category', 'note', 'sizes', 'price',
+          'ig', 'image', 'instagramUrl', 'active', 'ownerUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.id is int &&
+        data.id >= 1 &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 120 &&
+        isValidCategory(data.category) &&
+        data.note is string &&
+        data.note.size() <= 500 &&
+        data.sizes is string &&
+        data.sizes.size() <= 60 &&
+        isValidPrice(data.price) &&
+        data.ig is string &&
+        data.ig.size() <= 80 &&
+        data.image is string &&
+        data.image.size() >= 1 &&
+        data.image.size() <= 1000 &&
+        data.image.matches('^(https://|/).+') &&
+        data.instagramUrl is string &&
+        data.instagramUrl.size() <= 500 &&
+        data.active is bool &&
+        data.ownerUid is string &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogConfig(data) {
+      return data.keys().hasAll(['publicVisible', 'hiddenIds', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['publicVisible', 'hiddenIds', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.publicVisible is bool &&
+        data.hiddenIds is list &&
+        data.hiddenIds.size() <= 20 &&
+        (data.hiddenIds.size() == 0 || data.hiddenIds[0] is int) &&
+        data.ownerUid is string &&
+        isValidId(data.ownerUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid is string &&
+        isValidId(data.uid) &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 160 &&
+        data.role is string &&
+        data.role.size() <= 20 &&
+        data.role in ['owner', 'admin'] &&
+        data.createdAt is timestamp;
+    }
+
+    // =========================================================================
+    // Collection Rules
+    // =========================================================================
+    match /products/{productId} {
+      // Public shoppers can view active storefront items; verified admins can inspect all items
+      allow get: if isValidId(productId) && (
+        (resource == null && isAdmin()) ||
+        (resource != null && (existing().active == true || isAdmin()))
+      );
+      allow list: if existing().active == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidProduct(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() && (
+          // Action: Update product metadata & visibility
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'note', 'sizes', 'price',
+            'ig', 'image', 'instagramUrl', 'active', 'updatedAt'
+          ]) ||
+          // Action: Toggle visibility / soft-archive
+          incoming().diff(existing()).affectedKeys().hasOnly(['active', 'updatedAt'])
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isAdmin();
+    }
+
+    match /catalogConfig/{configId} {
+      // Single-document read for public storefront config; handles non-existent doc safely
+      allow get: if isValidId(configId) &&
+        configId == 'storefront' &&
+        (resource == null || existing().publicVisible == true);
+
+      allow create: if isVerifiedUser() &&
+        isValidId(configId) &&
+        configId == 'storefront' &&
+        isValidCatalogConfig(incoming()) &&
+        incoming().publicVisible == true &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(configId) &&
+        configId == 'storefront' &&
+        isValidCatalogConfig(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['hiddenIds', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    match /admins/{adminUid} {
+      // Strict PII isolation: admin can read own record, or verified owner can manage admins
+      allow get: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        (request.auth.uid == adminUid || isAdmin());
+
+      allow list: if isAdmin() && existing().uid is string;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminUid &&
+        incoming().createdAt == request.time &&
+        request.auth.token.email == 'alt312678@gmail.com';
+
+      allow update: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        request.auth.token.email == 'alt312678@gmail.com' &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role']);
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(adminUid) &&
+        request.auth.token.email == 'alt312678@gmail.com';
+    }
+  }
+}
