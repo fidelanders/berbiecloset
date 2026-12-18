@@ -1,22 +1,42 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="default-dark" style="color-scheme: dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Berbiecloset — Distinctive Nigerian Womenswear</title>
+    <meta name="theme-color" content="#0b0b0a" />
+    <title>BERBIECLOSET</title>
     <meta name="description" content="Distinctive Nigerian womenswear for women who move with intention. Discover the BERBIECLOSET edit." />
-    <meta property="og:title" content="BERBIECLOSET — Distinctive Nigerian Womenswear" />
+    <meta name="author" content="BERBIECLOSET" />
+    <meta property="og:title" content="BERBIECLOSET" />
     <meta property="og:description" content="Distinctive Nigerian womenswear for women who move with intention. Discover the BERBIECLOSET edit." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="assets/img/logo.webp" />
+    <meta property="og:image" content="/assets/img/og_image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+    <meta name="twitter:site" content="@BERBIECLOSET" />
+    <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/img/logo.webp" />
+    <link rel="preload" as="image" href="/assets/img/hero.jpg" fetchpriority="high" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ClothingStore",
+        "name": "BERBIECLOSET",
+        "description": "Distinctive Nigerian womenswear for women who move with intention.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Lagos",
+          "addressCountry": "NG"
+        },
+        "telephone": "+2347030107401",
+        "sameAs": [
+          "https://www.instagram.com/berbiecloset",
+          "https://www.tiktok.com/@berbiecloset"
+        ]
+      }
+    </script>
   </head>
-  <body class="bg-[#0b0b0a] text-[#f2e8d4] antialiased selection:bg-[#c6a15b] selection:text-[#0b0b0a] overflow-x-hidden">
+  <body class="bc-body">
     <div id="root"></div>
-    <script type="module" src="src/main.tsx"></script>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

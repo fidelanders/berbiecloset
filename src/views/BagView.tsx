@@ -1,198 +1,162 @@
 import React from 'react';
-import { ShoppingBag, Plus, Minus, Trash2, MessageCircle, ArrowLeft } from 'lucide-react';
+import { ShoppingBag, MessageCircle, Trash2, Plus, Minus, ArrowLeft } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { formatPrice, getWhatsAppUrl } from '../data/products';
 
 interface BagViewProps {
-  onNavigate: (page: string, params?: { id?: number }) => void;
+  onNavigate: (page: string) => void;
 }
 
 export const BagView: React.FC<BagViewProps> = ({ onNavigate }) => {
-  const { cart, updateQuantity, removeFromCart, subtotal, hasPricedItems, clearCart } = useCart();
+  const { cart, updateQuantity, removeFromCart, subtotal, hasPricedItems } = useCart();
 
   const handleWhatsAppOrder = () => {
     if (!cart.length) return;
-    const itemList = cart
+    const items = cart
       .map(
-        (item) =>
-          `${item.quantity}x ${item.product.name}${
-            item.selectedSize ? ` (Size ${item.selectedSize})` : ''
-          }${item.product.price ? ` - ₦${(item.product.price * item.quantity).toLocaleString('en-NG')}` : ''}`
+        (l) =>
+          `${l.quantity} x ${l.product.name}${
+            l.selectedSize ? ` (Size ${l.selectedSize})` : ''
+          }${
+            l.product.price ? ` (₦${(l.product.price * l.quantity).toLocaleString('en-NG')})` : ''
+          }`
       )
       .join('\n• ');
 
-    const totalText = hasPricedItems
-      ? `\n\nTotal (priced items): ₦${subtotal.toLocaleString('en-NG')}`
-      : '';
+    const totalText = hasPricedItems ? `\n\nTotal (priced items): ₦${subtotal.toLocaleString('en-NG')}` : '';
 
-    const message = `Hello BERBIECLOSET,\n\nI would like to order the following pieces from your collection:\n• ${itemList}${totalText}\n\nPlease confirm availability, sizing, and delivery to my address. Thank you!`;
-
-    window.open(getWhatsAppUrl(message), '_blank');
+    const text = `Hello BERBIECLOSET,\n\nI would like to order the following from my bag:\n• ${items}${totalText}\n\nPlease confirm availability, delivery timelines in Lagos / nationwide, and payment details. Thank you!`;
+    window.open(getWhatsAppUrl(text), '_blank');
   };
 
   return (
-    <div className="py-12 md:py-20 px-4 sm:px-6 lg:px-12 max-w-4xl mx-auto">
-      
-      {/* Header */}
-      <div className="mb-10 pb-6 border-b border-[#261f14]">
-        <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#c6a15b] block mb-2">
-          YOUR SELECTION
-        </span>
-        <h1 className="font-serif text-4xl sm:text-6xl text-[#f2e8d4] font-normal tracking-tight">
-          Your bag.
-        </h1>
-      </div>
+    <section className="bc-page bc-bag-page">
+      <p className="bc-eyebrow">YOUR SELECTION</p>
+      <h1>
+        Your bag<span>.</span>
+      </h1>
 
       {cart.length === 0 ? (
-        <div className="text-center py-20 bg-[#14120e] border border-[#261f14] rounded-sm p-8">
+        <div className="bc-empty-bag">
           <ShoppingBag className="w-12 h-12 text-[#403522] mx-auto mb-4 stroke-1" />
-          <p className="font-serif text-2xl text-[#f2e8d4] mb-2">Your bag is empty for now.</p>
-          <p className="text-sm text-[#a8997c] max-w-md mx-auto mb-8 font-light">
-            Take a look through our signature edit to find your next statement look.
-          </p>
-          <button
-            onClick={() => onNavigate('shop')}
-            className="bc-btn text-xs cursor-pointer"
+          <p>Your bag is currently empty.</p>
+          <a
+            href="/shop"
+            className="bc-button bc-button-dark"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('shop');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           >
-            Explore the Collection ↗
-          </button>
+            Explore the collection <span>↗</span>
+          </a>
         </div>
       ) : (
-        <div className="space-y-8">
-          
-          {/* Items List */}
-          <div className="divide-y divide-[#261f14] border-y border-[#261f14]">
+        <div className="bc-bag-content">
+          <div className="bc-bag-lines">
             {cart.map((item, index) => (
-              <div
-                key={`${item.product.id}-${item.selectedSize}-${index}`}
-                className="py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
-              >
-                {/* Left: Product Thumbnail & Name */}
-                <div className="flex items-center gap-4 min-w-0">
-                  <img
-                    src={item.product.image}
-                    alt={item.product.name}
-                    className="w-20 h-24 sm:w-24 sm:h-32 object-cover bg-[#211b11] shrink-0 cursor-pointer"
-                    onClick={() => onNavigate('product', { id: item.product.id })}
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = `/instagram-collection/look-0${item.product.id}.jpg`;
-                    }}
-                  />
-                  <div>
-                    <span className="text-[10px] tracking-wider uppercase text-[#a8997c]">
-                      {item.product.category}
-                    </span>
-                    <h3
-                      onClick={() => onNavigate('product', { id: item.product.id })}
-                      className="font-serif text-lg sm:text-xl text-[#f2e8d4] hover:text-[#c6a15b] transition-colors cursor-pointer"
-                    >
-                      {item.product.name}
-                    </h3>
-                    {item.selectedSize && (
-                      <p className="text-xs text-[#b3a17f] mt-0.5">
-                        Selected Size: <span className="text-[#f2e8d4] font-medium">{item.selectedSize}</span>
-                      </p>
-                    )}
-                    <p className="text-xs text-[#c6a15b] mt-1 tabular-nums">
-                      {formatPrice(item.product.price)}
-                    </p>
-                  </div>
-                </div>
+              <div className="bc-bag-line" key={`${item.product.id}-${item.selectedSize || ''}-${index}`}>
+                <img
+                  src={item.product.image}
+                  alt={item.product.name}
+                  className="bc-bag-img"
+                  onError={(e) => {
+                    if (item.product.id <= 9) {
+                      (e.currentTarget as HTMLImageElement).src = `/assets/img/collection/look-0${item.product.id}.jpg`;
+                    }
+                  }}
+                />
 
-                {/* Right: Quantity & Line Subtotal */}
-                <div className="flex items-center justify-between sm:justify-end gap-6 w-full sm:w-auto pt-2 sm:pt-0">
-                  <div className="inline-flex items-center border border-[#382e1e] rounded-full bg-[#14120e]">
+                <div className="bc-bag-item-details">
+                  <div className="flex items-start justify-between gap-2">
+                    <h3 className="bc-bag-item-title">{item.product.name}</h3>
                     <button
+                      type="button"
+                      onClick={() => removeFromCart(index)}
+                      className="bc-remove-btn"
+                      aria-label={`Remove ${item.product.name}`}
+                    >
+                      <Trash2 className="w-4 h-4 text-[#756752] hover:text-[#f87171] transition-colors" />
+                    </button>
+                  </div>
+
+                  <div className="text-xs text-[#b3a17f] mb-2">
+                    {item.selectedSize && (
+                      <span className="mr-2">Size: <strong className="text-[#f2e8d4]">{item.selectedSize}</strong></span>
+                    )}
+                    <span className="text-[#8e8067]">· {item.product.category}</span>
+                  </div>
+
+                  <p className="text-sm font-medium text-[#c6a15b] mb-3 tabular-nums">
+                    {formatPrice(item.product.price)}
+                  </p>
+
+                  <div className="bc-quantity">
+                    <button
+                      type="button"
                       onClick={() => updateQuantity(index, -1)}
-                      className="w-8 h-8 flex items-center justify-center text-[#c6a15b] hover:bg-[#c6a15b]/10 rounded-l-full focus:outline-none cursor-pointer"
                       aria-label="Decrease quantity"
+                      className="bc-qty-btn"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-8 text-center text-xs font-semibold tabular-nums text-[#f2e8d4]">
-                      {item.quantity}
-                    </span>
+                    <span className="bc-qty-num tabular-nums">{item.quantity}</span>
                     <button
+                      type="button"
                       onClick={() => updateQuantity(index, 1)}
-                      className="w-8 h-8 flex items-center justify-center text-[#c6a15b] hover:bg-[#c6a15b]/10 rounded-r-full focus:outline-none cursor-pointer"
                       aria-label="Increase quantity"
+                      className="bc-qty-btn"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
-                  </div>
 
-                  <div className="text-right min-w-[90px]">
-                    {item.product.price ? (
-                      <span className="font-serif text-base text-[#f2e8d4] tabular-nums font-semibold">
+                    {item.product.price && (
+                      <span className="bc-line-subtotal tabular-nums ml-auto">
                         ₦{(item.product.price * item.quantity).toLocaleString('en-NG')}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-[#8e8067]">
-                        Price on request
                       </span>
                     )}
                   </div>
-
-                  <button
-                    onClick={() => removeFromCart(index)}
-                    className="p-1.5 text-[#756752] hover:text-[#f87171] transition-colors cursor-pointer"
-                    aria-label={`Remove ${item.product.name}`}
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Pricing & Order Section */}
-          <div className="bg-[#14120e] border border-[#261f14] p-6 sm:p-8 space-y-6">
-            {hasPricedItems && (
-              <div className="flex items-center justify-between pb-6 border-b border-[#261f14]">
-                <span className="font-serif text-lg text-[#b3a17f]">
-                  Total (priced items)
-                </span>
-                <span className="font-serif text-2xl sm:text-3xl font-semibold text-[#c6a15b] tabular-nums">
-                  ₦{subtotal.toLocaleString('en-NG')}
-                </span>
-              </div>
-            )}
-
-            <p className="text-xs text-[#8e8067] leading-relaxed">
-              Prices and availability are verified and confirmed on WhatsApp before any order is finalized or dispatched.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <button
-                onClick={handleWhatsAppOrder}
-                className="w-full sm:flex-1 bc-btn py-4 justify-center text-xs sm:text-sm font-semibold cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4 text-[#100d07]" />
-                <span>Order on WhatsApp ↗</span>
-              </button>
-
-              <button
-                onClick={() => onNavigate('shop')}
-                className="w-full sm:w-auto bc-btn-outline py-4 justify-center text-xs sm:text-sm cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Continue Shopping</span>
-              </button>
+          {hasPricedItems && (
+            <div className="bc-bag-total">
+              <span>Total (priced items)</span>
+              <strong className="tabular-nums">₦{subtotal.toLocaleString('en-NG')}</strong>
             </div>
-          </div>
+          )}
 
-          <div className="flex justify-end">
+          <p className="bc-catalog-disclaimer" style={{ textAlign: 'left', margin: '20px 0 25px' }}>
+            Prices and availability are personally confirmed on WhatsApp before any payment or dispatch.
+          </p>
+
+          <div className="bc-bag-actions flex flex-col sm:flex-row gap-3">
             <button
-              onClick={clearCart}
-              className="text-xs text-[#756752] hover:text-[#f87171] transition-colors uppercase tracking-wider cursor-pointer"
+              type="button"
+              className="bc-button bc-button-dark flex-1 justify-center min-h-[50px]"
+              onClick={handleWhatsAppOrder}
             >
-              Clear Entire Bag
+              <MessageCircle className="w-4 h-4 text-[#100d07]" />
+              <span>Order on WhatsApp ↗</span>
+            </button>
+
+            <button
+              type="button"
+              className="bc-button bc-button-outline justify-center min-h-[50px]"
+              onClick={() => {
+                onNavigate('shop');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Continue Shopping</span>
             </button>
           </div>
-
         </div>
       )}
-
-    </div>
+    </section>
   );
 };

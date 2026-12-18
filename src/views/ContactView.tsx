@@ -1,227 +1,101 @@
-import React, { useState } from 'react';
-import { MessageCircle, Phone, MapPin, Instagram, ArrowUpRight, Send, Check } from 'lucide-react';
-import { DISPLAY_PHONE, WHATSAPP_PHONE, INSTAGRAM_URL, PRODUCTS, getWhatsAppUrl } from '../data/products';
+import React from 'react';
+import { MessageCircle, Phone, Instagram, MapPin } from 'lucide-react';
+import { DISPLAY_PHONE, WHATSAPP_PHONE, getWhatsAppUrl, INSTAGRAM_URL, TIKTOK_URL } from '../data/products';
 
 export const ContactView: React.FC = () => {
-  const [name, setName] = useState('');
-  const [selectedLook, setSelectedLook] = useState('');
-  const [size, setSize] = useState('');
-  const [message, setMessage] = useState('');
-  const [sent, setSent] = useState(false);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const parts = [
-      `Hello BERBIECLOSET, my name is ${name || 'a customer'}.`,
-      selectedLook ? `Enquiry regarding: ${selectedLook}` : '',
-      size ? `Preferred size: ${size}` : '',
-      message ? `Message: ${message}` : 'I would like to inquire about current pieces and availability.',
-    ].filter(Boolean);
-
-    const fullMessage = parts.join('\n');
-    window.open(getWhatsAppUrl(fullMessage), '_blank');
-    setSent(true);
-    setTimeout(() => setSent(false), 3000);
-  };
-
   return (
-    <div className="py-12 md:py-20 px-4 sm:px-6 lg:px-12 max-w-7xl mx-auto">
-      
-      {/* Header */}
-      <div className="mb-12 md:mb-16">
-        <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#c6a15b] block mb-2">
-          LET'S FIND YOUR NEXT FAVOURITE
-        </span>
-        <h1 className="font-serif text-4xl sm:text-6xl md:text-7xl text-[#f2e8d4] font-normal tracking-tight leading-[1.05]">
-          We'd love to hear <br />
-          <em className="text-[#c6a15b] italic">from you.</em>
-        </h1>
-        <p className="text-sm sm:text-base text-[#b3a17f] max-w-xl mt-4 font-light leading-relaxed">
-          Questions about a piece, sizing consultations or bespoke styling? Contact our Lagos concierge team directly.
-        </p>
-      </div>
+    <section className="bc-page bc-contact-page">
+      <p className="bc-eyebrow">LET'S FIND YOUR NEXT FAVOURITE</p>
+      <h1>
+        We'd love<br />
+        to hear <em>from you.</em>
+      </h1>
+      <p className="bc-page-intro">
+        Questions about a piece, custom sizing, delivery timelines, or order tracking? Contact our Lagos concierge directly.
+      </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        
-        {/* Left Column: Direct Contact Info & WhatsApp */}
-        <div className="lg:col-span-5 space-y-8">
-          
-          <div className="p-8 bg-[#14120e] border border-[#2b2216]">
-            <h3 className="font-serif text-2xl text-[#f2e8d4] mb-3">
-              Direct Concierge
-            </h3>
-            <p className="text-xs text-[#a8997c] mb-6 leading-relaxed">
-              For immediate assistance, availability checks, or order confirmations, reach out on WhatsApp.
-            </p>
-
-            <a
-              href={getWhatsAppUrl('Hello BERBIECLOSET, I have an enquiry.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bc-btn py-4 justify-center text-xs font-semibold"
-            >
-              <MessageCircle className="w-4 h-4 text-[#100d07]" />
-              <span>Chat on WhatsApp ↗</span>
-            </a>
-          </div>
-
-          <div className="space-y-4 pt-2">
-            <div className="flex items-center gap-4 p-4 border border-[#261f14] bg-[#0e0c0a]">
-              <div className="p-2 border border-[#382e1e] rounded-full text-[#c6a15b]">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-[10px] tracking-wider uppercase text-[#8e8067] block">
-                  Studio Location
-                </span>
-                <span className="text-sm text-[#f2e8d4] font-medium">
-                  Lagos, Nigeria
-                </span>
-              </div>
+      <div className="bc-contact-cards">
+        {/* WhatsApp direct card */}
+        <div className="bc-contact-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-[#c6a15b]/10 border border-[#c6a15b]/30 flex items-center justify-center">
+              <MessageCircle className="w-5 h-5 text-[#c6a15b]" />
             </div>
+            <div>
+              <h3 className="font-serif text-lg text-[#f2e8d4]">WhatsApp Concierge</h3>
+              <p className="text-xs text-[#a8997c]">Fastest response for sizing & orders</p>
+            </div>
+          </div>
+          <a
+            className="bc-button bc-button-dark w-full justify-center min-h-[48px]"
+            href={getWhatsAppUrl('Hello BERBIECLOSET, I would like to make an enquiry.')}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Chat with our stylist <span>↗</span>
+          </a>
+        </div>
 
-            <a
-              href={`tel:+${WHATSAPP_PHONE}`}
-              className="flex items-center gap-4 p-4 border border-[#261f14] bg-[#0e0c0a] hover:border-[#c6a15b]/50 transition-colors"
-            >
-              <div className="p-2 border border-[#382e1e] rounded-full text-[#c6a15b]">
-                <Phone className="w-4 h-4" />
-              </div>
-              <div>
-                <span className="text-[10px] tracking-wider uppercase text-[#8e8067] block">
-                  Telephone
-                </span>
-                <span className="text-sm text-[#f2e8d4] font-medium">
-                  {DISPLAY_PHONE}
-                </span>
-              </div>
-            </a>
+        {/* Direct Phone / Call */}
+        <div className="bc-contact-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-[#c6a15b]/10 border border-[#c6a15b]/30 flex items-center justify-center">
+              <Phone className="w-5 h-5 text-[#c6a15b]" />
+            </div>
+            <div>
+              <h3 className="font-serif text-lg text-[#f2e8d4]">Direct Telephone</h3>
+              <p className="text-xs text-[#a8997c]">Monday – Saturday, 9am – 6pm WAT</p>
+            </div>
+          </div>
+          <a
+            className="bc-button bc-button-outline w-full justify-center min-h-[48px]"
+            href={`tel:+${WHATSAPP_PHONE}`}
+          >
+            Call {DISPLAY_PHONE} <span>↗</span>
+          </a>
+        </div>
 
+        {/* Social channels card */}
+        <div className="bc-contact-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-10 h-10 rounded-full bg-[#c6a15b]/10 border border-[#c6a15b]/30 flex items-center justify-center">
+              <Instagram className="w-5 h-5 text-[#c6a15b]" />
+            </div>
+            <div>
+              <h3 className="font-serif text-lg text-[#f2e8d4]">Social Channels</h3>
+              <p className="text-xs text-[#a8997c]">Watch look reels & new drops daily</p>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
             <a
+              className="bc-button bc-button-outline flex-1 justify-center min-h-[44px] text-xs"
               href={INSTAGRAM_URL}
               target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-between p-4 border border-[#261f14] bg-[#0e0c0a] hover:border-[#c6a15b]/50 transition-colors"
+              rel="noreferrer"
             >
-              <div className="flex items-center gap-4">
-                <div className="p-2 border border-[#382e1e] rounded-full text-[#c6a15b]">
-                  <Instagram className="w-4 h-4" />
-                </div>
-                <div>
-                  <span className="text-[10px] tracking-wider uppercase text-[#8e8067] block">
-                    Instagram Showcase
-                  </span>
-                  <span className="text-sm text-[#f2e8d4] font-medium">
-                    @berbiecloset
-                  </span>
-                </div>
-              </div>
-              <ArrowUpRight className="w-4 h-4 text-[#c6a15b]" />
+              Instagram ↗
+            </a>
+            <a
+              className="bc-button bc-button-outline flex-1 justify-center min-h-[44px] text-xs"
+              href={TIKTOK_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              TikTok ↗
             </a>
           </div>
-
         </div>
-
-        {/* Right Column: Interactive Quick Concierge Message Form */}
-        <div className="lg:col-span-7 bg-[#14120e] border border-[#2b2216] p-8 sm:p-10">
-          <h3 className="font-serif text-2xl text-[#f2e8d4] mb-2">
-            Send an Enquiry
-          </h3>
-          <p className="text-xs text-[#a8997c] mb-8 font-light">
-            Fill in your enquiry below and our team will connect with you directly via WhatsApp.
-          </p>
-
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label htmlFor="contact-name" className="block text-xs uppercase tracking-wider text-[#b3a17f] mb-1.5">
-                Your Name
-              </label>
-              <input
-                id="contact-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Amina Adebayo"
-                className="w-full bg-[#0b0b0a] border border-[#382e1e] rounded-md px-4 py-2.5 text-xs text-[#f2e8d4] placeholder-[#756752] focus:outline-none focus:border-[#c6a15b]"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="contact-look" className="block text-xs uppercase tracking-wider text-[#b3a17f] mb-1.5">
-                  Piece of Interest (Optional)
-                </label>
-                <select
-                  id="contact-look"
-                  value={selectedLook}
-                  onChange={(e) => setSelectedLook(e.target.value)}
-                  className="w-full bg-[#0b0b0a] border border-[#382e1e] rounded-md px-3.5 py-2.5 text-xs text-[#f2e8d4] focus:outline-none focus:border-[#c6a15b]"
-                >
-                  <option value="">Select a piece...</option>
-                  {PRODUCTS.map((p) => (
-                    <option key={p.id} value={p.name}>
-                      {p.name} ({p.category})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="contact-size" className="block text-xs uppercase tracking-wider text-[#b3a17f] mb-1.5">
-                  Estimated Size
-                </label>
-                <select
-                  id="contact-size"
-                  value={size}
-                  onChange={(e) => setSize(e.target.value)}
-                  className="w-full bg-[#0b0b0a] border border-[#382e1e] rounded-md px-3.5 py-2.5 text-xs text-[#f2e8d4] focus:outline-none focus:border-[#c6a15b]"
-                >
-                  <option value="">Any / Unsure</option>
-                  <option value="Size 10">UK Size 10</option>
-                  <option value="Size 12">UK Size 12</option>
-                  <option value="Size 14">UK Size 14</option>
-                  <option value="Size 16">UK Size 16</option>
-                  <option value="Size 18">UK Size 18</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="contact-message" className="block text-xs uppercase tracking-wider text-[#b3a17f] mb-1.5">
-                Your Message / Question
-              </label>
-              <textarea
-                id="contact-message"
-                rows={4}
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Ask about piece availability, custom sizing, delivery timelines or styling tips..."
-                className="w-full bg-[#0b0b0a] border border-[#382e1e] rounded-md px-4 py-3 text-xs text-[#f2e8d4] placeholder-[#756752] focus:outline-none focus:border-[#c6a15b]"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full bc-btn py-3.5 justify-center text-xs font-semibold cursor-pointer"
-            >
-              {sent ? (
-                <>
-                  <Check className="w-4 h-4 text-[#100d07]" />
-                  <span>Connecting to WhatsApp...</span>
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4 text-[#100d07]" />
-                  <span>Open WhatsApp Consultation ↗</span>
-                </>
-              )}
-            </button>
-          </form>
-        </div>
-
       </div>
 
-    </div>
+      <div className="bc-contact-details">
+        <div className="flex items-center gap-2">
+          <MapPin className="w-4 h-4 text-[#c6a15b]" />
+          <span>LAGOS, NIGERIA · NATIONWIDE & WORLDWIDE DISPATCH</span>
+        </div>
+        <a className="bc-contact-phone" href={`tel:+${WHATSAPP_PHONE}`}>
+          {DISPLAY_PHONE}
+        </a>
+      </div>
+    </section>
   );
 };

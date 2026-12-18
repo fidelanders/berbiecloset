@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { Product } from '../data/products';
 
 export interface CartItem {
@@ -47,7 +47,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [cart]);
 
-  const addToCart = (product: Product, size?: string) => {
+  const addToCart = useCallback((product: Product, size?: string) => {
     setCart(prev => {
       const existingIndex = prev.findIndex(
         item => item.product.id === product.id && (!size || item.selectedSize === size)
@@ -72,9 +72,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       ];
     });
     setIsCartOpen(true);
-  };
+  }, []);
 
-  const updateQuantity = (index: number, delta: number) => {
+  const updateQuantity = useCallback((index: number, delta: number) => {
     setCart(prev => {
       if (index < 0 || index >= prev.length) return prev;
       const target = prev[index];
@@ -86,44 +86,61 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       next[index] = { ...target, quantity: newQty };
       return next;
     });
-  };
+  }, []);
 
-  const removeFromCart = (index: number) => {
+  const removeFromCart = useCallback((index: number) => {
     setCart(prev => prev.filter((_, i) => i !== index));
-  };
+  }, []);
 
-  const clearCart = () => {
+  const clearCart = useCallback(() => {
     setCart([]);
-  };
+  }, []);
 
-  const itemCount = cart.reduce((acc, item) => acc + item.quantity, 0);
-
-  const subtotal = cart.reduce((acc, item) => {
-    return acc + (item.product.price ? item.product.price * item.quantity : 0);
-  }, 0);
-
-  const hasPricedItems = cart.some(item => typeof item.product.price === 'number');
-
-  return (
-    <CartContext.Provider
-      value={{
-        cart,
-        addToCart,
-        updateQuantity,
-        removeFromCart,
-        clearCart,
-        itemCount,
-        subtotal,
-        hasPricedItems,
-        isCartOpen,
-        setIsCartOpen,
-        quickViewProduct,
-        setQuickViewProduct,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const itemCount = useMemo(
+    () => cart.reduce((acc, item) => acc + item.quantity, 0),
+    [cart]
   );
+
+  const subtotal = useMemo(
+    () => cart.reduce((acc, item) => acc + (item.product.price ? item.product.price * item.quantity : 0), 0),
+    [cart]
+  );
+
+  const hasPricedItems = useMemo(
+    () => cart.some(item => typeof item.product.price === 'number'),
+    [cart]
+  );
+
+  const value = useMemo(
+    () => ({
+      cart,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      itemCount,
+      subtotal,
+      hasPricedItems,
+      isCartOpen,
+      setIsCartOpen,
+      quickViewProduct,
+      setQuickViewProduct,
+    }),
+    [
+      cart,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      itemCount,
+      subtotal,
+      hasPricedItems,
+      isCartOpen,
+      quickViewProduct,
+    ]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };
 
 export const useCart = () => {
