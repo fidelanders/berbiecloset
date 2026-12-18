@@ -35,4 +35,4 @@ Firebase Storage required the paid Blaze plan, so product photos now upload to C
    Add emulator-based tests (@firebase/rules-unit-testing) before relying on it.
 3. The owner email is hardcoded in firebase.ts, firestore.rules, storage.rules and the tests.
    Change all four together if the owner account changes.
-4. Confirm `firebase-applet-config.json` points at the intended Firebase project and database.
+4. Confirm `firebase-applet-config.ts` points at the intended Firebase project and database.
